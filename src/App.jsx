@@ -14,7 +14,8 @@ const makeElements=t=>[{id:uid(),type:'text',text:t.title,x:8,y:37,w:84,font:38,
 const stickers=[['⭐','نجوم'],['✨','لمعة'],['🌸','ورود'],['🌹','وردة'],['🌷','زهرة'],['🌳','شجرة'],['🌿','أوراق'],['🍃','ورقة'],['🦋','فراشة'],['💖','قلب'],['☁️','سحابة'],['🌙','قمر'],['🪄','سحر'],['🎀','فيونكة'],['🕊️','حمامة'],['🔥','لهب']];
 const defaults={model:'llama-3.3-70b-versatile',hfModel:'black-forest-labs/FLUX.1-schnell'};
 export default function App(){
-const [lang,L]=useState('ar'),en=lang==='en',tr=(a,b)=>en?b:a;\nconst [adminPassword,AdminPassword]=useState(''),[adminSession,AdminSession]=useState(false),[adminInfo,AdminInfo]=useState(null),[adminBusy,AdminBusy]=useState(false);
+const [lang,L]=useState('ar'),en=lang==='en',tr=(a,b)=>en?b:a;
+const [adminPassword,AdminPassword]=useState(''),[adminSession,AdminSession]=useState(false),[adminInfo,AdminInfo]=useState(null),[adminBusy,AdminBusy]=useState(false);
 const [size,S]=useState('story'),[template,T]=useState(templates[0]),[bg,B]=useState(templates[0].bg),[els,E]=useState(()=>makeElements(templates[0])),[sel,Q]=useState(null),[name,N]=useState('تصميم جديد'),[prompt,P]=useState(''),[settings,SS]=useState(defaults),[projects,SP]=useState([]),[prompts,SR]=useState([]),[tab,TB]=useState('templates'),[modal,M]=useState(''),[busy,Busy]=useState(''),[toast,Toast]=useState('');
 const canvas=useRef(null),current=els.find(e=>e.id===sel);
 useEffect(()=>{try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');if(x.settings)SS({...defaults,...x.settings,apiKey:undefined,hfToken:undefined});if(x.projects)SP(x.projects);if(x.prompts)SR(x.prompts)}catch{}},[]);
