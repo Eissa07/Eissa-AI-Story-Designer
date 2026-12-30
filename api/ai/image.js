@@ -6,7 +6,7 @@ export default async function handler(req,res) {
   if(!token) return res.status(503).json({error:'أضف HF_TOKEN في Vercel Environment Variables'});
   const model=process.env.IMAGE_MODEL||'black-forest-labs/FLUX.1-schnell';
   try {
-    const response=await fetch('https://router.huggingface.co/hf-inference/models/'+encodeURIComponent(model),{
+    const response=await fetch('https://router.huggingface.co/hf-inference/models/'+model.split('/').map(encodeURIComponent).join('/'),{
       method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
       body:JSON.stringify({inputs:prompt})
     });
