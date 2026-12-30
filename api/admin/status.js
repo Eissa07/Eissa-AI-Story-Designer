@@ -1,4 +1,4 @@
-import {isAdmin} from '../_lib/admin.js';
+import {isAdmin} from '../../lib/admin.js';
 export default function handler(req,res) {
   if(req.method!=='GET') return res.status(405).json({error:'Method not allowed'});
   if(!isAdmin(req)) return res.status(401).json({error:'Unauthorized'});
