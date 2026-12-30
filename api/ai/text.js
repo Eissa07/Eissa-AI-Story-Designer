@@ -1,5 +1,5 @@
 const providers=[
- {id:'groq',key:()=>process.env.GROQ_API_KEY,model:()=>process.env.GROQ_MODEL||process.env.TEXT_MODEL||'llama-3.3-70b-versatile',url:'https://api.groq.com/openai/v1/chat/completions'},
+ {id:'groq',key:()=>process.env.GROQ_API_KEY,model:()=>process.env.GROQ_MODEL||process.env.TEXT_MODEL||'openai/gpt-oss-120b',url:'https://api.groq.com/openai/v1/chat/completions'},
  {id:'openrouter',key:()=>process.env.OPENROUTER_API_KEY,model:()=>process.env.OPENROUTER_MODEL||'openai/gpt-oss-120b',url:'https://openrouter.ai/api/v1/chat/completions'},
  {id:'gemini',key:()=>process.env.GEMINI_API_KEY,model:()=>process.env.GEMINI_MODEL||'gemini-2.5-flash'}
 ];
