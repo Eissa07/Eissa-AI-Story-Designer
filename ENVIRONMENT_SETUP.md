@@ -28,3 +28,28 @@ The owner dashboard is opened from the lock icon in the app header. It reports w
 - The owner session is an eight-hour, HttpOnly, Secure, SameSite=Strict signed cookie.
 - The initial owner password mentioned in a chat should not be reused for other accounts. Set a fresh, unique password in Vercel.
 - Set a strong `ADMIN_SESSION_SECRET`; changing it invalidates existing sessions.
+
+## Multi-provider text AI (automatic fallback)
+
+You can connect one or more text providers. The app tries the selected primary provider first; if it returns an error, it can try the other configured providers in order.
+
+| Variable | Kind | Default / purpose |
+|---|---|---|
+| `GROQ_API_KEY` | Secret | Groq credential |
+| `GROQ_MODEL` | Config | Optional Groq model override |
+| `OPENROUTER_API_KEY` | Secret | OpenRouter credential |
+| `OPENROUTER_MODEL` | Config | Optional OpenRouter model; default `openai/gpt-oss-120b` |
+| `GEMINI_API_KEY` | Secret | Google AI Studio Gemini credential |
+| `GEMINI_MODEL` | Config | Optional Gemini model; default `gemini-2.5-flash` |
+| `AI_PRIMARY_PROVIDER` | Config | `groq`, `openrouter`, or `gemini`; default `groq` |
+| `AI_FALLBACK_ENABLED` | Config | Set to `false` to disable fallback; otherwise enabled |
+
+The owner dashboard can test whether each key is accepted and retrieve a current model catalog. A successful catalog test confirms API authentication and catalog access only; it does not guarantee remaining credits, model-specific generation access, or uninterrupted service. The text generation endpoint performs the actual generation and falls back when a provider request fails.
+
+### Provider model catalogs
+
+- Groq: `https://console.groq.com/docs/models`
+- OpenRouter: `https://openrouter.ai/models`
+- Google Gemini: `https://ai.google.dev/gemini-api/docs/models`
+
+After adding or changing variables, redeploy Production. Vercel does not apply changed environment variables to deployments that already exist.
