@@ -1,6 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
 import html2canvas from 'html2canvas';
-import { InferenceClient } from '@huggingface/inference';
 import {WandSparkles,ImagePlus,Type,Download,Save,FolderOpen,Settings2,Languages,Plus,X,Trash2,Copy,Layers,Palette,AlignCenter,Bold,Move,LoaderCircle,Check,Upload,LockKeyhole,LayoutTemplate,Heart,ChevronDown,RefreshCw,Sparkles} from 'lucide-react';
 const KEY='eissa-story-designer-v1';
 const templates=[
