@@ -5,7 +5,7 @@ export default async function handler(req,res){
  const provider=String(req.query?.provider||'groq');
  const configs={
   groq:{key:process.env.GROQ_API_KEY,url:'https://api.groq.com/openai/v1/models'},
-  openrouter:{key:process.env.OPENROUTER_API_KEY,url:'https://openrouter.ai/api/v1/models?output_modalities=text&limit=100'},
+  openrouter:{key:process.env.OPENROUTER_API_KEY,url:'https://openrouter.ai/api/v1/models/user?output_modalities=text&limit=100'},
   gemini:{key:process.env.GEMINI_API_KEY,url:'https://generativelanguage.googleapis.com/v1beta/models'}
  };
  const c=configs[provider];if(!c)return res.status(400).json({error:'Unknown provider'});
