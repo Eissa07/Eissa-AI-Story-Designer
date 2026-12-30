@@ -124,6 +124,17 @@ return <div className="app" dir={en?'ltr':'rtl'}>
                   } catch(e) { ProviderTests(v => ({...v,[p.id]:{ok:false,error:e.message}})); }
                   finally { ProviderBusy(''); }
                 }}>{providerBusy===p.id ? <LoaderCircle className="spin" size={13}/> : <Check size={13}/>} {tr('اختبار المفتاح','Test key')}</button>
+                <button className="secondary" disabled={!p.configured || providerBusy==='generate-'+p.id} onClick={async () => {
+                  try {
+                    ProviderBusy('generate-'+p.id);
+                    const r=await fetch('/api/ai/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:p.id})});
+                    const d=await r.json();
+                    ProviderTests(v => ({...v,[p.id]:{...(v[p.id]||{}),generation:{ok:r.ok,...d}}}));
+                    if(!r.ok) Toast(d.error || 'Generation test failed');
+                    else Toast(tr('اختبار التوليد ناجح: ','Generation test passed: ')+d.model+' · '+d.latencyMs+'ms');
+                  } catch(e) { ProviderTests(v => ({...v,[p.id]:{...(v[p.id]||{}),generation:{ok:false,error:e.message}}})); }
+                  finally { ProviderBusy(''); }
+                }}>{providerBusy==='generate-'+p.id ? <LoaderCircle className="spin" size={13}/> : <WandSparkles size={13}/>} {tr('اختبار توليد حقيقي','Test generation')}</button>
                 <button className="secondary" disabled={!p.configured || providerBusy==='models-'+p.id} onClick={async () => {
                   try {
                     ProviderBusy('models-'+p.id);
@@ -141,6 +152,13 @@ return <div className="app" dir={en?'ltr':'rtl'}>
                   {providerTests[p.id].ok
                     ? tr('المفتاح مقبول · نماذج متاحة: ','Key accepted · models available: ')+providerTests[p.id].modelsAvailable
                     : providerTests[p.id].error}
+                </p>
+              )}
+              {providerTests[p.id]?.generation && (
+                <p className={'provider-result ' + (providerTests[p.id].generation.ok ? 'success' : 'error')}>
+                  {providerTests[p.id].generation.ok
+                    ? tr('التوليد يعمل · ','Generation works · ')+providerTests[p.id].generation.model+' · '+providerTests[p.id].generation.latencyMs+'ms · '+providerTests[p.id].generation.text
+                    : tr('فشل اختبار التوليد: ','Generation test failed: ')+providerTests[p.id].generation.error}
                 </p>
               )}
               {modelLists[p.id] && (
