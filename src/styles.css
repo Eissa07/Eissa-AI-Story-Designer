@@ -43,3 +43,13 @@
 .text-el.effect-crystal{background:linear-gradient(135deg,#fff 0%,#a5f3fc 20%,#64748b 36%,#fff 48%,#c4b5fd 64%,#fff 78%,#67e8f9 100%);background-size:180% 180%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 2px 5px #0c4a6e;filter:drop-shadow(0 0 5px #a5f3fc)}
 .text-el.effect-light{color:#fff!important;text-shadow:0 0 3px #fff,0 0 9px #67e8f9,0 0 18px #38bdf8,0 0 34px #818cf8;filter:drop-shadow(0 0 8px #67e8f9)}
 @media(max-width:760px){.library-preview{height:125px}.library-grid{gap:7px}.library-intro p{font-size:9px}}
+
+/* Visible Arabic text entry and blank template previews */
+.story-input{display:block;width:100%;min-height:150px;box-sizing:border-box;margin:8px 0 10px;padding:14px;background:#171727;border:1px solid #7652a5;border-radius:12px;color:#fff;font:16px/1.9 Cairo,Tahoma,sans-serif;direction:rtl;text-align:right;resize:vertical;outline:none;white-space:pre-wrap}
+.story-input:focus{border-color:#c084fc;box-shadow:0 0 0 3px #a855f733}
+.story-input::placeholder{color:#aaa2bb;opacity:1}
+.text-actions{display:flex;gap:8px;align-items:stretch}
+.text-actions .wide{flex:1}
+.blank-preview{background-size:cover}
+.blank-preview .preview-ornament{font-size:34px;letter-spacing:10px}
+@media(max-width:600px){.story-input{font-size:15px;min-height:140px}.text-actions{flex-direction:column}}
