@@ -12,7 +12,7 @@ A responsive Arabic-first social design studio built with React + Vite. It works
 - Searchable template library; applying a background does not insert sample quotations.
 - Story 1080×1920, square 1080×1080 and landscape 1200×630 layouts.
 - PNG and JPG export using the browser canvas renderer.
-- Drag and reposition elements, text effects, image frames, local project save/open and saved prompts.
+- Drag and reposition elements, undo/redo history, text effects, image frames, local project save/open and saved prompts.
 - Optional server-side AI routes for text and image generation.
 - Protected owner dashboard for provider status and connection tests.
 
