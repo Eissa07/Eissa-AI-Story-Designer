@@ -72,17 +72,28 @@ function wrapArabicText(value,maxChars){
  }
  return lines.join('\n').trim();
 }
+function autoStyleForText(value){
+ const s=value.toLowerCase();
+ if(/جمعة|الله|دعاء|ذكر|قرآن|الصلاة|اللهم|استغفار/.test(s))return {id:'auto-islamic',name:'ذهبي إسلامي تلقائي',bg:'radial-gradient(circle at 50% 18%,#8a6420 0,transparent 36%),linear-gradient(145deg,#071d19,#0b3b30 58%,#171326)',color:'#ffe7a3',dec:'☪ ✦'};
+ if(/صباح|مساء|ورد|زهور|حب|تهنئة|عيد|مبارك/.test(s))return {id:'auto-rose',name:'ورود ناعمة تلقائي',bg:'radial-gradient(ellipse at 15% 15%,#f9a8d4 0,transparent 34%),radial-gradient(ellipse at 85% 80%,#fda4af 0,transparent 36%),linear-gradient(145deg,#4a1835,#9d456a 55%,#f2b8c8)',color:'#fff1f5',dec:'✿ ❀'};
+ if(/نجاح|هدف|حلم|ابدأ|إنجاز|قوة|تحدي|تحفيز/.test(s))return {id:'auto-night',name:'نجوم الليل تلقائي',bg:'radial-gradient(circle at 20% 20%,#c4b5fd 0 1px,transparent 2px),radial-gradient(circle at 80% 30%,#fde68a 0 1px,transparent 2px),linear-gradient(145deg,#090b27,#25215d 58%,#5b2175)',color:'#fff4bd',dec:'✦ ✧'};
+ return {id:'auto-blue',name:'أزرق أنيق تلقائي',bg:'radial-gradient(circle at 50% 15%,#67e8f9 0,transparent 32%),linear-gradient(145deg,#082f49,#164e83 58%,#312e81)',color:'#e0fbff',dec:'◇ ✧'};
+}
 function formatPost(raw){
  const prepared=prepareArabicText(raw),value=prepared.text;
  if(!value){Toast(tr('الصق النص أولًا','Paste your text first'));return}
- const targetSize=size,maxChars=targetSize==='story'?29:42;
- const laidOut=wrapArabicText(value,maxChars),lineCount=laidOut.split('\n').length;
- const font=targetSize==='story'?(lineCount>16?16:lineCount>13?18:lineCount>10?21:lineCount>7?25:29):(lineCount>14?15:lineCount>11?18:lineCount>8?21:lineCount>5?25:29);
- const bg=template?.bg||'linear-gradient(145deg,#092f2a,#14532d 55%,#a16207)',color=template?.color||'#fff7df';
- const textEl={id:uid(),type:'text',text:laidOut,x:7,y:50,w:86,font,color,weight:700,align:'center',fontFamily:'Cairo',effect:'shadow',lineHeight:1.55};
- const deco=[{id:uid(),type:'sticker',text:'✦',x:50,y:12,font:30,opacity:85},{id:uid(),type:'sticker',text:'✧',x:12,y:18,font:25,opacity:80},{id:uid(),type:'sticker',text:'✧',x:88,y:18,font:25,opacity:80}];
+ const targetSize=size,maxChars=targetSize==='story'?25:36;
+ const laidOut=wrapArabicText(value,maxChars),lineCount=laidOut.split('\\n').length;
+ // Font sizes use a 1080px export coordinate system; these values remain readable in the scaled preview.
+ const font=targetSize==='story'?(lineCount>16?43:lineCount>13?49:lineCount>10?56:lineCount>7?65:78):(lineCount>14?42:lineCount>11?50:lineCount>8?59:lineCount>5?68:82);
+ const style=autoStyleForText(value);
+ const customTemplate=template&&template.id!=='night'&&!String(template.id).startsWith('auto-');
+ const chosen=customTemplate?template:style;
+ T(chosen);B(chosen.bg);
+ const textEl={id:uid(),type:'text',text:laidOut,x:7,y:50,w:86,font,color:chosen.color||style.color,weight:800,align:'center',fontFamily:'Cairo',effect:'shadow',lineHeight:1.55};
+ const deco=[{id:uid(),type:'sticker',text:style.dec,x:50,y:12,font:34,opacity:90},{id:uid(),type:'sticker',text:'✧',x:12,y:18,font:27,opacity:80},{id:uid(),type:'sticker',text:'✧',x:88,y:18,font:27,opacity:80}];
  E([textEl,...deco]);Q(textEl.id);N(targetSize==='story'?'قصة - تنسيق تلقائي':'منشور - تنسيق تلقائي');TB('effects');
- Toast(prepared.removedDuplicate?tr('تم حذف النسخة المكررة وضبط النص داخل التصميم','Duplicate removed and text fitted to the design'):tr('تم تنسيق النص داخل التصميم؛ يمكنك تعديله الآن','Text formatted on the design'));
+ Toast(prepared.removedDuplicate?tr('تم حذف النسخة المكررة وتحسين وضوح الخط والخلفية','Duplicate removed; typography and background improved'):tr('تم تنسيق النص العربي بخط أوضح وخلفية مناسبة دون الحاجة إلى AI','Arabic text formatted with clearer type and a matching background—no AI needed'));
 }
 const story=size==='story';
 return <div className="app" dir={en?'ltr':'rtl'}>
