@@ -53,3 +53,21 @@
 .blank-preview{background-size:cover}
 .blank-preview .preview-ornament{font-size:34px;letter-spacing:10px}
 @media(max-width:600px){.story-input{font-size:15px;min-height:140px}.text-actions{flex-direction:column}}
+
+/* Arabic typography: correct RTL shaping, readable preview sizing, and safer line wrapping */
+.text-el{
+ direction:rtl;
+ unicode-bidi:plaintext;
+ text-align:center;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ word-break:normal;
+ line-height:1.62;
+ max-height:none;
+ overflow:visible;
+ font-synthesis:weight;
+ text-rendering:optimizeLegibility;
+ -webkit-font-smoothing:antialiased;
+}
+.story-input{direction:rtl;unicode-bidi:plaintext;text-align:right;font-family:Cairo,Tahoma,sans-serif}
+.canvas{font-family:Cairo,Tahoma,sans-serif}
