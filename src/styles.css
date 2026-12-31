@@ -71,3 +71,15 @@
 }
 .story-input{direction:rtl;unicode-bidi:plaintext;text-align:right;font-family:Cairo,Tahoma,sans-serif}
 .canvas{font-family:Cairo,Tahoma,sans-serif}
+
+
+/* Studio 3.0 — landscape canvas, searchable background library and page controls */
+.canvas-frame.landscape{aspect-ratio:1200/630;height:min(58vh,500px);max-width:96%}
+.library-search{display:block;width:100%;box-sizing:border-box;margin:0 0 12px;padding:10px 12px;border:1px solid #49415d;border-radius:9px;background:#171727;color:#f8f7ff;font:12px Cairo,Tahoma,sans-serif;outline:none}
+.library-search:focus{border-color:#c084fc;box-shadow:0 0 0 3px #a855f733}
+.library-search::placeholder{color:#9d96ae}
+.page-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 16px;padding:9px;border:1px solid #453758;border-radius:9px;background:#211b30}
+.page-nav b{font-size:10px;color:#e9d5ff;white-space:nowrap}
+.page-nav button{font-size:10px;padding:7px 10px}
+.page-nav button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:760px){.canvas-frame.landscape{height:auto;width:100%;max-width:100%;aspect-ratio:1200/630}.page-nav{gap:5px}.page-nav button{padding:7px 8px}}
