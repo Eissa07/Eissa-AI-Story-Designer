@@ -48,17 +48,54 @@ function upload(file){if(!file?.type.startsWith('image/'))return;const r=new Fil
 function applyTextEffect(effect,color){if(current?.type==='text'){patch(sel,{effect,color:color||current.color});Toast(tr('تم تطبيق التأثير على النص المحدد','Effect applied to selected text'))}else Toast(tr('حدد عنصرًا نصيًا أولًا من المعاينة','Select a text element on the canvas first'))}
 function applyFrame(frame){if(current?.type==='image'){patch(sel,{frame});Toast(tr('تم تطبيق إطار الصورة','Image frame applied'))}else Toast(tr('حدد صورة أولًا من المعاينة','Select an image on the canvas first'))}
 function savePrompt(){if(prompt.trim()){SR(old=>[{id:uid(),text:prompt},...old]);Toast(tr('تم حفظ البرومبت','Prompt saved'))}}
+function prepareArabicText(raw){
+ let value=String(raw||'').replace(/\\r\\n?/g,'\\n').replace(/[\\t\\u00a0 ]+/g,' ').trim();
+ if(!value)return {text:'',removedDuplicate:false};
+ // Remove an accidentally pasted second copy of the complete text.
+ const compact=value.replace(/\\s+/g,' ').trim();
+ if(compact.length>80&&compact.length%2===0){
+  const half=compact.slice(0,compact.length/2).trim();
+  if(half===compact.slice(compact.length/2).trim()) value=half;
+ }
+ // Remove only consecutive, exactly repeated paragraphs; keep intentional repetitions elsewhere.
+ const paragraphs=value.split(/\\n\\s*\\n/).map(p=>p.replace(/\\s*\\n\\s*/g,' ').trim()).filter(Boolean);
+ const unique=[];
+ for(const p of paragraphs){if(!unique.length||p!==unique[unique.length-1])unique.push(p)}
+ value=unique.join('\\n\\n');
+ // Make punctuation spacing consistent without rewriting the user's words.
+ value=value.replace(/\\s+([،؛؟.!…])/g,'$1').replace(/([،؛؟.!…])(?=\\S)/g,'$1 ');
+ return {text:value,removedDuplicate:value!==raw.trim()};
+}
+function wrapArabicText(value,maxChars){
+ const paragraphs=value.split(/\\n+/).map(p=>p.trim()).filter(Boolean);
+ const lines=[];
+ for(const paragraph of paragraphs){
+  const words=paragraph.split(/\\s+/);let line='';
+  for(const word of words){
+   if(!line){line=word;continue}
+   if((line+' '+word).length>maxChars){lines.push(line);line=word}else line+=' '+word;
+  }
+  if(line)lines.push(line);
+  if(paragraphs.length>1&&paragraph!==paragraphs[paragraphs.length-1])lines.push('');
+ }
+ return lines.join('\\n').replace(/\\n{3,}/g,'\\n\\n').trim();
+}
 function formatPost(raw){
- const value=(raw||'').trim();
+ const prepared=prepareArabicText(raw);
+ const value=prepared.text;
  if(!value){Toast(tr('الصق النص أولًا','Paste your text first'));return}
- const count=value.length;
  const targetSize=size;
- const font=targetSize==='story'?(count>650?19:count>420?22:count>260?25:count>150?29:34):(count>650?16:count>420?18:count>260?21:count>150?25:30);
+ const maxChars=targetSize==='story'?31:43;
+ const laidOut=wrapArabicText(value,maxChars);
+ const lineCount=laidOut.split('\\n').length;
+ const font=targetSize==='story'
+  ?(lineCount>15?17:lineCount>12?19:lineCount>9?22:lineCount>7?25:lineCount>5?29:34)
+  :(lineCount>13?16:lineCount>10?18:lineCount>8?21:lineCount>6?24:lineCount>4?27:31);
  const bg='radial-gradient(circle at 50% 12%,#1f6b4b 0%,transparent 48%),linear-gradient(145deg,#052e24,#064e3b 58%,#172554)';
- const textEl={id:uid(),type:'text',text:value,x:7,y:50,w:86,font:Math.max(16,Math.min(34,font)),color:'#fff7df',weight:700,align:'center',fontFamily:'Cairo',effect:'shadow',lineHeight:1.48,autoFit:true};
+ const textEl={id:uid(),type:'text',text:laidOut,x:7,y:50,w:86,font,color:'#fff7df',weight:700,align:'center',fontFamily:'Cairo',effect:'shadow',lineHeight:1.55,autoFit:true};
  const deco=targetSize==='story'?[{id:uid(),type:'sticker',text:'☪️',x:50,y:8,font:42,opacity:95},{id:uid(),type:'sticker',text:'✨',x:12,y:19,font:25,opacity:85},{id:uid(),type:'sticker',text:'✨',x:88,y:19,font:25,opacity:85},{id:uid(),type:'sticker',text:'🌙',x:88,y:83,font:30,opacity:90},{id:uid(),type:'sticker',text:'🌿',x:10,y:83,font:28,opacity:90}]:[{id:uid(),type:'sticker',text:'☪️',x:50,y:9,font:36,opacity:95},{id:uid(),type:'sticker',text:'✨',x:12,y:15,font:22,opacity:85},{id:uid(),type:'sticker',text:'✨',x:88,y:15,font:22,opacity:85},{id:uid(),type:'sticker',text:'🌙',x:87,y:86,font:25,opacity:90},{id:uid(),type:'sticker',text:'🌿',x:10,y:86,font:24,opacity:90}];
  S(targetSize);B(bg);E([textEl,...deco]);Q(textEl.id);N(targetSize==='story'?'قصة - تنسيق تلقائي':'منشور - تنسيق تلقائي');TB('effects');
- Toast(tr('تم تنسيق المنشور تلقائيًا — راجع المعاينة قبل التصدير','Post formatted automatically — review the preview before export'));
+ Toast(prepared.removedDuplicate?tr('تم تنظيم النص وحذف التكرار المتطابق وضبط الأسطر وحجم الخط تلقائيًا','Text organized: exact duplicate removed, line breaks and font size adjusted'):tr('تم ضبط الأسطر وحجم الخط تلقائيًا مع الحفاظ على كلماتك','Line breaks and font size adjusted while preserving your wording'));
 }
 const story=size==='story';
 return <div className="app" dir={en?'ltr':'rtl'}>
