@@ -51,20 +51,21 @@ function savePrompt(){if(prompt.trim()){SR(old=>[{id:uid(),text:prompt},...old])
 function prepareArabicText(raw){
  let value=String(raw||'').replace(/\\r\\n?/g,'\\n').replace(/[\\t\\u00a0 ]+/g,' ').trim();
  if(!value)return {text:'',removedDuplicate:false};
+ let removedDuplicate=false;
  // Remove an accidentally pasted second copy of the complete text.
  const compact=value.replace(/\\s+/g,' ').trim();
  if(compact.length>80&&compact.length%2===0){
   const half=compact.slice(0,compact.length/2).trim();
-  if(half===compact.slice(compact.length/2).trim()) value=half;
+  if(half===compact.slice(compact.length/2).trim()){value=half;removedDuplicate=true;}
  }
  // Remove only consecutive, exactly repeated paragraphs; keep intentional repetitions elsewhere.
  const paragraphs=value.split(/\\n\\s*\\n/).map(p=>p.replace(/\\s*\\n\\s*/g,' ').trim()).filter(Boolean);
  const unique=[];
- for(const p of paragraphs){if(!unique.length||p!==unique[unique.length-1])unique.push(p)}
+ for(const p of paragraphs){if(!unique.length||p!==unique[unique.length-1])unique.push(p);else removedDuplicate=true;}
  value=unique.join('\\n\\n');
  // Make punctuation spacing consistent without rewriting the user's words.
  value=value.replace(/\\s+([،؛؟.!…])/g,'$1').replace(/([،؛؟.!…])(?=\\S)/g,'$1 ');
- return {text:value,removedDuplicate:value!==raw.trim()};
+ return {text:value,removedDuplicate};
 }
 function wrapArabicText(value,maxChars){
  const paragraphs=value.split(/\\n+/).map(p=>p.trim()).filter(Boolean);
